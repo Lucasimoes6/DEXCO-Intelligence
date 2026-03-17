@@ -4,183 +4,482 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DEXCO | Intelligence</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Montserrat:wght@400;600;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         :root {
-            --primary: #111827;
-            --dexco-green: #059669;
-            --dexco-orange: #d97706;
-            --bg-body: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --radius: 16px;
+            --bg:        #e8e6e1;
+            --bg-2:      #dedad4;
+            --bg-3:      #d0cbc4;
+            --white:     #ffffff;
+            --ink:       #111110;
+            --ink-2:     #3a3935;
+            --ink-3:     #8a8880;
+            --ink-4:     #b8b6b0;
+            --green:     #1d7a4f;
+            --green-lt:  #eaf4ee;
+            --orange:    #b85c1a;
+            --orange-lt: #fdf1e8;
+            --red:       #b81a1a;
+            --border:    #c8c4bc;
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.13), 0 2px 4px rgba(0,0,0,0.07);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.14), 0 4px 8px rgba(0,0,0,0.08);
+            --font-ui:   'DM Sans', sans-serif;
+            --font-head: 'Montserrat', sans-serif;
+            --radius-sm: 6px;
+            --radius:    10px;
+            --radius-lg: 16px;
         }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
-        body { margin: 0; padding: 0; background-color: var(--bg-body); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
-        
-        header { background: var(--primary); color: white; padding: 20px; text-align: center; font-weight: 800; font-size: 1.2rem; letter-spacing: 1px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); position: sticky; top: 0; z-index: 100; }
-        header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--dexco-green), #34d399); }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-        .container { width: 100%; max-width: 1200px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; padding: 10px; }
-        .screen { display: none; flex-direction: column; padding: 15px 5px; animation: fadeIn 0.4s ease; flex: 1; }
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-ui);
+            font-size: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-logo { display: flex; align-items: center; }
+        .dexco-wordmark {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+            color: var(--ink);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+        .header-pill {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--ink-3);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 12px;
+        }
+        .screen {
+            display: none;
+            flex-direction: column;
+            padding: 24px 0;
+            flex: 1;
+            animation: fadeUp 0.35s cubic-bezier(.22,.68,0,1.2);
+        }
         .screen.active { display: flex; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
-        .card { background: var(--card-bg); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 20px; border: 1px solid #e5e7eb; }
-        
-        h2 { font-size: 1.5rem; margin-bottom: 20px; text-align: center; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
-        h3 { font-size: 0.9rem; margin-bottom: 15px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .card-tight { padding: 16px 20px; }
 
-        .btn { width: 100%; padding: 16px; margin-bottom: 12px; font-size: 1rem; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; transition: transform 0.1s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .page-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .page-title {
+            font-family: var(--font-head);
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+        }
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--ink-3);
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 10px;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            letter-spacing: 0.3px;
+        }
         .btn:active { transform: scale(0.98); }
-        .btn-black { background: var(--primary); color: white; }
-        .btn-green { background: var(--dexco-green); color: white; }
-        .btn-orange { background: var(--dexco-orange); color: white; }
-        .btn-outline { background: white; color: var(--text-main); border: 2px solid #e5e7eb; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        input, select { width: 100%; padding: 14px; font-size: 1rem; border: 2px solid #e5e7eb; border-radius: 12px; margin-bottom: 15px; outline: none; transition: 0.2s; }
-        input:focus, select:focus { border-color: var(--dexco-green); }
+        .btn-ink { background: var(--ink); color: var(--white); box-shadow: var(--shadow-sm); }
+        .btn-ink:hover:not(:disabled) { background: var(--ink-2); box-shadow: var(--shadow-md); }
 
-        /* PCM & Dashboard Styles */
-        .truck-group { margin-bottom: 20px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; overflow: hidden; }
-        .truck-header { background: #e5e7eb; padding: 10px 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-        .item-row { padding: 15px; border-bottom: 1px solid #eee; }
+        .btn-outline { background: var(--white); color: var(--ink); border: 1.5px solid var(--border); }
+        .btn-outline:hover:not(:disabled) { border-color: var(--ink-3); background: var(--bg); }
+
+        .btn-ghost {
+            background: transparent; color: var(--ink-3);
+            border: 1.5px solid var(--border);
+            width: auto; padding: 8px 16px; font-size: 0.82rem; margin-bottom: 0;
+        }
+        .btn-ghost:hover { color: var(--ink); border-color: var(--ink-3); background: var(--bg); }
+
+        .btn-green { background: var(--green); color: var(--white); box-shadow: var(--shadow-sm); }
+        .btn-green:hover:not(:disabled) { background: #196644; box-shadow: var(--shadow-md); }
+
+        label.field-label {
+            display: block; font-size: 0.7rem; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px;
+        }
+        input, select {
+            width: 100%; padding: 12px 14px; font-family: var(--font-ui); font-size: 0.92rem;
+            background: var(--bg); color: var(--ink); border: 1.5px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 14px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; -webkit-appearance: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--ink-2); background: var(--white);
+            box-shadow: 0 0 0 3px rgba(17,17,16,0.07);
+        }
+        input::placeholder { color: var(--ink-4); }
+        select option { background: var(--white); }
+
+        .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+        /* LOGIN */
+        .login-wrap { max-width: 400px; margin: 32px auto; width: 100%; }
+        .login-brand { text-align: center; margin-bottom: 28px; }
+        .login-bigname {
+            font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 3.6rem;
+            letter-spacing: 1px; color: var(--ink); line-height: 1;
+            text-align: center; text-transform: uppercase; margin-bottom: 4px;
+        }
+        .login-sub {
+            font-size: 0.72rem; letter-spacing: 3px; color: var(--ink-3);
+            text-transform: uppercase; margin-top: 6px;
+        }
+        .access-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+        .access-row .btn { margin-bottom: 0; font-size: 0.82rem; padding: 11px; }
+        .copyright { text-align: center; font-size: 0.68rem; color: var(--ink-4); margin-top: 20px; }
+
+        /* EQUIPE */
+        .equipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .equipe-card {
+            background: var(--white); border: 1.5px solid var(--border);
+            border-radius: var(--radius-lg); padding: 32px 20px 28px;
+            text-align: center; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm);
+        }
+        .equipe-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .equipe-card:active { transform: scale(0.97); }
+        .equipe-card.card-green:hover { border-color: var(--green); }
+        .equipe-card.card-orange:hover { border-color: var(--orange); }
+        .equipe-icon { font-size: 2.2rem; margin-bottom: 12px; }
+        .equipe-name {
+            font-family: var(--font-head); font-size: 1rem; font-weight: 900;
+            letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink);
+        }
+
+        /* CAMINHÃO */
+        .caminhao-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .cam-card {
+            background: var(--white); border: 1.5px solid var(--border);
+            border-radius: var(--radius); padding: 22px 12px;
+            text-align: center; cursor: pointer; transition: all 0.18s; box-shadow: var(--shadow-sm);
+        }
+        .cam-card:hover { border-color: var(--ink-2); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+        .cam-card:active { transform: scale(0.97); }
+        .cam-num { font-family: var(--font-head); font-size: 1.5rem; font-weight: 900; color: var(--ink); letter-spacing: 1px; }
+        .cam-sub { font-size: 0.65rem; color: var(--ink-4); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; font-weight: 600; }
+
+        /* ALERT */
+        .alert-box { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; font-size: 0.85rem; line-height: 1.6; }
+        .alert-warning { background: var(--orange-lt); border: 1px solid #e8c09a; color: var(--orange); }
+        .alert-box strong { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+
+        /* BADGE */
+        .badge { display: inline-block; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; }
+        .badge-pending { background: var(--orange-lt); color: var(--orange); border: 1px solid #e8c09a; }
+        .badge-done    { background: var(--green-lt);  color: var(--green);  border: 1px solid #a8d8bc; }
+
+        /* PCM */
+        .truck-group { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow-sm); }
+        .truck-header { background: var(--bg-2); border-bottom: 1px solid var(--border); padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; }
+        .truck-name { font-family: var(--font-head); font-size: 0.95rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--ink); }
+        .truck-count { background: var(--orange); color: var(--white); font-size: 0.65rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.5px; }
+        .item-row { padding: 14px 18px; border-bottom: 1px solid var(--bg-2); }
         .item-row:last-child { border-bottom: none; }
+        .item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+        .item-name { font-weight: 600; color: var(--ink); }
+        .item-qty  { color: var(--green); font-weight: 700; font-size: 0.9rem; }
+        .item-meta { font-size: 0.78rem; color: var(--ink-3); margin-top: 3px; }
+        .item-select { margin-top: 10px; font-size: 0.85rem; padding: 9px 12px; }
 
-        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
-        @media (min-width: 768px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } }
-        
-        .kpi-container { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-        .kpi-card { background: white; padding: 15px; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
-        .kpi-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
-        .kpi-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+        /* LIVE */
+        .live-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--green); margin-top: 3px; }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.6s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.2;} }
 
-        .chart-box { position: relative; height: 250px; width: 100%; }
-        
-        #loader { position: fixed; inset: 0; background: rgba(255,255,255,0.95); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; }
-        .loader-spinner { width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top: 4px solid var(--dexco-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* KPI */
+        .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .kpi-card {
+            background: var(--white); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 18px 14px 14px;
+            box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+        }
+        .kpi-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+        .kpi-card.k-total::after  { background: var(--ink); }
+        .kpi-card.k-pend::after   { background: var(--orange); }
+        .kpi-card.k-cost::after   { background: var(--green); }
+        .kpi-val { font-family: var(--font-head); font-size: 1.9rem; font-weight: 900; color: var(--ink); line-height: 1; margin-bottom: 5px; }
+        .kpi-val.orange { color: var(--orange); }
+        .kpi-val.green  { color: var(--green); }
+        .kpi-label { font-size: 0.63rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); }
+
+        /* CHARTS */
+        .chart-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+        @media (min-width: 680px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
+        .chart-box { position: relative; height: 220px; }
+
+        /* HISTORY */
+        .hist-item { display: flex; align-items: center; gap: 13px; padding: 12px 0; border-bottom: 1px solid var(--bg-2); }
+        .hist-item:last-child { border-bottom: none; }
+        .hist-marker { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .hist-marker.pendente  { background: var(--orange); }
+        .hist-marker.concluido { background: var(--green); }
+        .hist-name { font-weight: 600; font-size: 0.9rem; }
+        .hist-meta { font-size: 0.76rem; color: var(--ink-3); margin-top: 2px; }
+
+        /* TOAST */
+        #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+        .toast { background: var(--ink); color: var(--white); border-radius: 30px; padding: 11px 22px; font-size: 0.85rem; font-weight: 500; white-space: nowrap; box-shadow: var(--shadow-lg); animation: toastIn 0.3s cubic-bezier(.22,.68,0,1.2), toastOut 0.3s ease 2.7s forwards; }
+        .toast.success { background: var(--green); }
+        .toast.error   { background: var(--red); }
+        .toast.warning { background: var(--orange); }
+        @keyframes toastIn  { from { opacity:0; transform:translateY(8px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes toastOut { from { opacity:1; } to { opacity:0; } }
+
+        /* LOADER */
+        #loader { position: fixed; inset: 0; background: rgba(245,244,241,0.88); backdrop-filter: blur(6px); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; }
+        .loader-spin { width: 36px; height: 36px; border: 2.5px solid var(--bg-3); border-top: 2.5px solid var(--ink); border-radius: 50%; animation: spin 0.75s linear infinite; margin-bottom: 14px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-msg { font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-3); }
+
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--ink-3); }
+        .empty-icon { font-size: 2rem; margin-bottom: 10px; }
+        .empty-msg { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.5px; }
     </style>
 </head>
 <body>
 
 <div id="loader">
-    <div class="loader-spinner"></div>
-    <div style="font-weight: 600; color: var(--text-muted);">Processando...</div>
+    <div class="loader-spin"></div>
+    <div class="loader-msg" id="loader-msg">Processando</div>
 </div>
+<div id="toast-container"></div>
 
-<header>DEXCO INTEL</header>
+<header>
+    <div class="header-logo">
+        <span class="dexco-wordmark">DEXCO</span>
+    </div>
+    <div class="header-pill">Intelligence · v1.0</div>
+</header>
 
 <div class="container">
-    
+
+    <!-- LOGIN -->
     <section id="screen-login" class="screen active">
-        <div class="card" style="max-width: 400px; margin: 40px auto; width: 100%;">
-            <h2>Acesso</h2>
-            <input type="text" id="mecanico-nome" placeholder="Seu Nome">
-            <button class="btn btn-black" onclick="login()">Entrar</button>
-            <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
-                <button class="btn btn-outline" style="width: auto; padding: 8px 15px; font-size: 0.8rem;" onclick="acessoPCM()">PCM</button>
-                <button class="btn btn-outline" style="width: auto; padding: 8px 15px; font-size: 0.8rem;" onclick="acessoGestor()">GESTOR</button>
+        <div class="login-wrap">
+            <div class="login-brand">
+                <div class="login-bigname">DEXCO</div>
+                <div class="login-sub">Fleet Intelligence System</div>
             </div>
-            <p style="text-align: center; font-size: 0.7rem; color: #9ca3af; margin-top: 20px;">Lucas Simões &copy; 2026</p>
+            <div class="card">
+                <label class="field-label">Identificação</label>
+                <input type="text" id="mecanico-nome" placeholder="Digite seu nome">
+                <button class="btn btn-ink" onclick="login()">Entrar</button>
+                <div class="divider"></div>
+                <p class="section-label" style="text-align:center;margin-bottom:10px">Acesso restrito</p>
+                <div class="access-row">
+                    <button class="btn btn-outline" onclick="acessoPCM()">⚙&nbsp; PCM</button>
+                    <button class="btn btn-outline" onclick="acessoGestor()">📊&nbsp; Gestor</button>
+                </div>
+            </div>
+            <div class="copyright">Lucas Simões © 2026</div>
         </div>
     </section>
 
+    <!-- EQUIPE -->
     <section id="screen-equipe" class="screen">
-        <h2>Sua Equipe</h2>
-        <button class="btn btn-black" onclick="selectEquipe('SILVICULTURA')">Silvicultura</button>
-        <button class="btn btn-black" onclick="selectEquipe('COLHEITA')">Colheita</button>
-        <button class="btn btn-outline" onclick="showScreen('screen-login')">Voltar</button>
-    </section>
-
-    <section id="screen-caminhao" class="screen">
-        <h2 id="titulo-equipe">Frota</h2>
-        <div id="lista-caminhoes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
-        <button class="btn btn-outline" style="margin-top: 20px;" onclick="showScreen('screen-equipe')">Voltar</button>
-    </section>
-
-    <section id="screen-form" class="screen">
-        <div class="card">
-            <h2>Caminhão <span id="label-caminhao" style="color: var(--dexco-green);"></span></h2>
-            <div id="area-pendente" style="display: none; margin-bottom: 15px;"></div>
-            <input type="text" id="input-item" placeholder="Qual a peça/serviço?">
-            <input type="number" id="input-qtd" placeholder="Quantidade">
-            <button class="btn btn-green" onclick="enviarPedido()">Solicitar</button>
-            <button class="btn btn-outline" onclick="showScreen('screen-caminhao')">Cancelar</button>
+        <div class="page-top">
+            <div class="page-title">Selecione a Equipe</div>
+            <button class="btn btn-ghost" onclick="showScreen('screen-login')">← Sair</button>
+        </div>
+        <div class="equipe-grid">
+            <div class="equipe-card card-green" onclick="selectEquipe('SILVICULTURA')">
+                <div class="equipe-icon">🌲</div>
+                <div class="equipe-name">Silvicultura</div>
+            </div>
+            <div class="equipe-card card-orange" onclick="selectEquipe('COLHEITA')">
+                <div class="equipe-icon">🚜</div>
+                <div class="equipe-name">Colheita</div>
+            </div>
         </div>
     </section>
 
-    <section id="screen-pcm-menu" class="screen">
-        <h2>Painel PCM</h2>
-        <button class="btn btn-green" onclick="abrirPCMPorSetor('SILVICULTURA')">🌲 SILVICULTURA</button>
-        <button class="btn btn-orange" onclick="abrirPCMPorSetor('COLHEITA')">🚜 COLHEITA</button>
-        <button class="btn btn-outline" onclick="showScreen('screen-login')">Sair</button>
+    <!-- CAMINHÃO -->
+    <section id="screen-caminhao" class="screen">
+        <div class="page-top">
+            <div>
+                <div class="section-label">Equipe selecionada</div>
+                <div class="page-title" id="titulo-equipe">Frota</div>
+            </div>
+            <button class="btn btn-ghost" onclick="showScreen('screen-equipe')">← Voltar</button>
+        </div>
+        <div class="caminhao-grid" id="lista-caminhoes"></div>
     </section>
 
+    <!-- FORM -->
+    <section id="screen-form" class="screen">
+        <div class="page-top">
+            <div>
+                <div class="section-label">Nova solicitação</div>
+                <div class="page-title">Equipamento <span id="label-caminhao" style="color:var(--green)"></span></div>
+            </div>
+            <button class="btn btn-ghost" onclick="showScreen('screen-caminhao')">← Cancelar</button>
+        </div>
+        <div class="card">
+            <div id="area-pendente"></div>
+            <label class="field-label">Peça / Serviço</label>
+            <input type="text" id="input-item" placeholder="Ex: Filtro de óleo">
+            <label class="field-label">Quantidade</label>
+            <input type="number" id="input-qtd" placeholder="0" min="1">
+            <button class="btn btn-green" id="btn-solicitar" onclick="enviarPedido()">Enviar Solicitação</button>
+        </div>
+    </section>
+
+    <!-- PCM MENU -->
+    <section id="screen-pcm-menu" class="screen">
+        <div class="page-top">
+            <div class="page-title">Painel PCM</div>
+            <button class="btn btn-ghost" onclick="showScreen('screen-login')">← Sair</button>
+        </div>
+        <div class="equipe-grid">
+            <div class="equipe-card card-green" onclick="abrirPCMPorSetor('SILVICULTURA')">
+                <div class="equipe-icon">🌲</div>
+                <div class="equipe-name">Silvicultura</div>
+            </div>
+            <div class="equipe-card card-orange" onclick="abrirPCMPorSetor('COLHEITA')">
+                <div class="equipe-icon">🚜</div>
+                <div class="equipe-name">Colheita</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PCM LISTA -->
     <section id="screen-pcm-lista" class="screen">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 id="titulo-setor-pcm" style="margin:0">Setor</h2>
-            <button class="btn btn-outline" style="width: auto; padding: 8px 15px;" onclick="showScreen('screen-pcm-menu')">Voltar</button>
+        <div class="page-top">
+            <div>
+                <div class="section-label">Pendências ativas</div>
+                <div class="page-title" id="titulo-setor-pcm">Setor</div>
+                <div class="live-badge"><div class="live-dot"></div> Tempo real</div>
+            </div>
+            <button class="btn btn-ghost" onclick="pararPCM()">← Voltar</button>
         </div>
         <div id="container-grupos-pcm"></div>
     </section>
 
+    <!-- GESTOR -->
     <section id="screen-relatorio" class="screen">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <h2 style="margin:0; font-size: 1.2rem;">Visão Estratégica</h2>
-            <button class="btn btn-outline" style="width: auto; padding: 6px 12px; font-size: 0.8rem;" onclick="showScreen('screen-login')">Sair</button>
-        </div>
-
-        <div class="card" style="padding: 15px; background: #f8fafc; border: 1px solid #cbd5e1;">
-            <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 5px;">FILTRAR POR EQUIPAMENTO</label>
-            <select id="filtro-gestor" onchange="atualizarDashboard()" style="margin-bottom: 0;">
-                <option value="GERAL">🌍 VISÃO GERAL (TODA A FROTA)</option>
-                </select>
-        </div>
-
-        <div class="kpi-container">
-            <div class="kpi-card">
-                <div class="kpi-val" id="kpi-total">0</div>
-                <div class="kpi-label">Pedidos</div>
+        <div class="page-top">
+            <div>
+                <div class="section-label">Dashboard</div>
+                <div class="page-title">Visão Estratégica</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-val" id="kpi-pendentes" style="color: var(--dexco-orange);">0</div>
+            <button class="btn btn-ghost" onclick="showScreen('screen-login')">← Sair</button>
+        </div>
+
+        <div class="card card-tight" style="margin-bottom:16px">
+            <label class="field-label">Filtrar equipamento</label>
+            <select id="filtro-gestor" onchange="atualizarDashboard()" style="margin-bottom:0">
+                <option value="GERAL">Toda a Frota — Visão Geral</option>
+            </select>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card k-total">
+                <div class="kpi-val" id="kpi-total">—</div>
+                <div class="kpi-label">Pedidos (30d)</div>
+            </div>
+            <div class="kpi-card k-pend">
+                <div class="kpi-val orange" id="kpi-pendentes">—</div>
                 <div class="kpi-label">Pendentes</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-val" id="kpi-custo">R$ -</div>
+            <div class="kpi-card k-cost">
+                <div class="kpi-val green" id="kpi-custo" style="font-size:1.05rem">—</div>
                 <div class="kpi-label">Est. Custo</div>
             </div>
         </div>
 
-        <div class="dashboard-grid">
-            <div class="card">
-                <h3 id="titulo-grafico-1">Materiais Mais Pedidos</h3>
-                <div class="chart-box">
-                    <canvas id="chartPrincipal"></canvas>
-                </div>
+        <div class="chart-grid">
+            <div class="card card-tight">
+                <div class="section-label" id="titulo-grafico-1">Materiais Mais Pedidos</div>
+                <div class="chart-box"><canvas id="chartPrincipal"></canvas></div>
             </div>
-
-            <div class="card">
-                <h3 id="titulo-grafico-2">Ofensores (Top Caminhões)</h3>
-                <div class="chart-box">
-                    <canvas id="chartSecundario"></canvas>
-                </div>
+            <div class="card card-tight">
+                <div class="section-label" id="titulo-grafico-2">Top Equipamentos Ofensores</div>
+                <div class="chart-box"><canvas id="chartSecundario"></canvas></div>
             </div>
         </div>
 
-        <div id="historico-caminhao" style="display: none;">
+        <div id="historico-caminhao" style="display:none">
             <div class="card">
-                <h3>📜 Histórico Recente do Equipamento</h3>
+                <div class="section-label" style="margin-bottom:14px">Histórico Recente</div>
                 <div id="lista-historico"></div>
             </div>
         </div>
@@ -189,271 +488,336 @@
 </div>
 
 <script>
-    // --- CONFIGURAÇÃO FIREBASE ---
-    const firebaseConfig = {
-        apiKey: "AIzaSyCxxjdypcbS8cLLRJM7wh2UHRaJhk74x90",
-        authDomain: "pecas-manutencao.firebaseapp.com",
-        projectId: "pecas-manutencao",
-        storageBucket: "pecas-manutencao.firebasestorage.app",
-        messagingSenderId: "835431380187",
-        appId: "1:835431380187:web:bb3984556aeaadb544c8fe"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
+const firebaseConfig = {
+    apiKey: "AIzaSyCxxjdypcbS8cLLRJM7wh2UHRaJhk74x90",
+    authDomain: "pecas-manutencao.firebaseapp.com",
+    projectId: "pecas-manutencao",
+    storageBucket: "pecas-manutencao.firebasestorage.app",
+    messagingSenderId: "835431380187",
+    appId: "1:835431380187:web:bb3984556aeaadb544c8fe"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
-    // --- DADOS MESTRES ---
-    const frota = {
-        'SILVICULTURA': ['1087', '1066', '1215', 'i27'],
-        'COLHEITA': ['1181', '1098', '1099', 'i11']
-    };
-    const todosCaminhoes = [...frota.SILVICULTURA, ...frota.COLHEITA].sort();
+const frota = {
+    SILVICULTURA: ['1087', '1066', '1215', 'i27'],
+    COLHEITA:     ['1181', '1098', '1099', 'i11']
+};
+const todosCaminhoes = [...frota.SILVICULTURA, ...frota.COLHEITA].sort();
 
-    let session = { user: '', equipe: '', caminhao: '' };
-    let chart1 = null;
-    let chart2 = null;
-    let dadosCache = []; // Para não buscar no banco toda hora no dashboard
+let session    = { user: '', equipe: '', caminhao: '' };
+let dadosCache = [];
+let pcmUnsub   = null;
 
-    // --- NAVEGAÇÃO ---
-    function showScreen(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        window.scrollTo(0,0);
-    }
+function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3300);
+}
 
-    function login() {
-        const nome = document.getElementById('mecanico-nome').value;
-        if(nome.length < 2) return alert('Digite seu nome.');
-        session.user = nome;
-        showScreen('screen-equipe');
-    }
+function showLoader(msg = 'Processando') {
+    document.getElementById('loader-msg').textContent = msg;
+    document.getElementById('loader').style.display = 'flex';
+}
+function hideLoader() { document.getElementById('loader').style.display = 'none'; }
 
-    // --- FLUXO MECÂNICO ---
-    function selectEquipe(equipe) {
-        session.equipe = equipe;
-        const lista = document.getElementById('lista-caminhoes');
-        lista.innerHTML = '';
-        frota[equipe].forEach(cam => {
-            const b = document.createElement('button');
-            b.className = 'btn btn-black';
-            b.innerText = cam;
-            b.onclick = () => { session.caminhao = cam; checkDuplicates(cam); };
-            lista.appendChild(b);
-        });
-        showScreen('screen-caminhao');
-    }
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+}
 
-    async function checkDuplicates(cam) {
-        document.getElementById('loader').style.display = 'flex';
-        document.getElementById('label-caminhao').innerText = cam;
-        const snap = await db.collection('pedidos').where('caminhao', '==', cam).where('status', '!=', 'concluido').get();
+function login() {
+    const nome = document.getElementById('mecanico-nome').value.trim();
+    if (nome.length < 2) { toast('Digite seu nome completo.', 'warning'); return; }
+    session.user = nome;
+    showScreen('screen-equipe');
+}
+
+function selectEquipe(equipe) {
+    session.equipe = equipe;
+    document.getElementById('titulo-equipe').textContent = equipe;
+    const lista = document.getElementById('lista-caminhoes');
+    lista.innerHTML = '';
+    frota[equipe].forEach(cam => {
+        const el = document.createElement('div');
+        el.className = 'cam-card';
+        el.innerHTML = `<div class="cam-num">${cam}</div><div class="cam-sub">Equipamento</div>`;
+        el.onclick = () => { session.caminhao = cam; checkDuplicates(cam); };
+        lista.appendChild(el);
+    });
+    showScreen('screen-caminhao');
+}
+
+async function checkDuplicates(cam) {
+    showLoader('Verificando pendências');
+    try {
+        const snap = await db.collection('pedidos')
+            .where('caminhao', '==', cam)
+            .where('status', '!=', 'concluido')
+            .get();
+        document.getElementById('label-caminhao').textContent = cam;
         const area = document.getElementById('area-pendente');
-        area.style.display = snap.empty ? 'none' : 'block';
-        area.innerHTML = snap.empty ? '' : '<div style="background:#fff7ed; color:#c2410c; padding:10px; border-radius:8px; font-size:0.8rem; border:1px solid #fed7aa;">⚠️ <b>JÁ SOLICITADO:</b><br>' + 
-            snap.docs.map(d => `• ${d.data().item}`).join('<br>') + '</div>';
-        document.getElementById('loader').style.display = 'none';
+        if (!snap.empty) {
+            const lista = snap.docs.map(d => `• ${d.data().item}`).join('<br>');
+            area.innerHTML = `<div class="alert-box alert-warning"><strong>⚠ Já solicitado para este equipamento</strong>${lista}</div>`;
+        } else {
+            area.innerHTML = '';
+        }
+        document.getElementById('input-item').value = '';
+        document.getElementById('input-qtd').value  = '';
+        document.getElementById('btn-solicitar').disabled = false;
         showScreen('screen-form');
+    } catch (e) {
+        toast('Falha ao verificar. Verifique a conexão.', 'error');
+    } finally {
+        hideLoader();
     }
+}
 
-    async function enviarPedido() {
-        const item = document.getElementById('input-item').value.toUpperCase();
-        const qtd = document.getElementById('input-qtd').value;
-        if(!item || !qtd) return alert("Preencha tudo.");
-        
-        document.getElementById('loader').style.display = 'flex';
+async function enviarPedido() {
+    const item = document.getElementById('input-item').value.trim().toUpperCase();
+    const qtd  = parseInt(document.getElementById('input-qtd').value);
+    if (!item)         { toast('Descreva a peça ou serviço.', 'warning'); return; }
+    if (!qtd || qtd<1) { toast('Informe uma quantidade válida.', 'warning'); return; }
+
+    const btn = document.getElementById('btn-solicitar');
+    btn.disabled = true;
+    showLoader('Enviando solicitação');
+    try {
         await db.collection('pedidos').add({
             mecanico: session.user, caminhao: session.caminhao,
-            item, qtd: parseInt(qtd), status: 'pendente', pcm_resp: '',
+            item, qtd, status: 'pendente', pcm_resp: '',
             dataCriacao: firebase.firestore.FieldValue.serverTimestamp()
         });
-        document.getElementById('loader').style.display = 'none';
-        alert("Solicitação Enviada com Sucesso!");
-        document.getElementById('input-item').value = '';
+        toast(`Solicitação de "${item}" enviada!`, 'success');
         showScreen('screen-equipe');
+    } catch (e) {
+        toast('Erro ao enviar. Tente novamente.', 'error');
+        btn.disabled = false;
+    } finally {
+        hideLoader();
     }
+}
 
-    // --- PCM ---
-    function acessoPCM() { if(prompt("Senha PCM:") === "PCM2026") showScreen('screen-pcm-menu'); }
-    function abrirPCMPorSetor(setor) {
-        document.getElementById('titulo-setor-pcm').innerText = setor;
-        carregarPCM(setor);
-        showScreen('screen-pcm-lista');
-    }
-    
-    async function carregarPCM(setor) {
-        const cont = document.getElementById('container-grupos-pcm');
-        cont.innerHTML = 'Carregando pendências...';
-        const snap = await db.collection('pedidos').where('status', '!=', 'concluido').get();
-        const grupos = {};
-        
-        snap.forEach(doc => {
-            const d = doc.data();
-            if(frota[setor].includes(d.caminhao)) {
-                if(!grupos[d.caminhao]) grupos[d.caminhao] = [];
-                grupos[d.caminhao].push({id: doc.id, ...d});
-            }
-        });
+function acessoPCM() {
+    const s = prompt('Senha PCM:');
+    if (s === 'PCM2026') showScreen('screen-pcm-menu');
+    else if (s !== null) toast('Senha incorreta.', 'error');
+}
 
-        cont.innerHTML = Object.keys(grupos).length ? '' : '<div class="card">Tudo limpo! Nenhuma pendência.</div>';
-        
-        Object.keys(grupos).sort().forEach(cam => {
-            let html = `<div class="truck-group"><div class="truck-header"><span>${cam}</span> <small>${grupos[cam].length} itens</small></div>`;
-            grupos[cam].forEach(it => {
-                html += `<div class="item-row">
-                    <div style="font-weight:700; color:var(--primary)">${it.item} <span style="color:var(--text-muted); font-weight:400">(${it.qtd} un)</span></div>
-                    <div style="font-size:0.8rem; margin-top:5px; color:var(--text-muted)">Solicitante: ${it.mecanico}</div>
-                    <select onchange="atualizarStatus('${it.id}', this.value, '${setor}')" style="margin-top:10px; padding:8px; width:100%">
-                        <option value="pendente">Pendente</option>
-                        <option value="concluido">✅ Concluir</option>
-                    </select>
-                </div>`;
+function abrirPCMPorSetor(setor) {
+    document.getElementById('titulo-setor-pcm').textContent = setor;
+    iniciarPCM(setor);
+    showScreen('screen-pcm-lista');
+}
+
+function pararPCM() {
+    if (pcmUnsub) { pcmUnsub(); pcmUnsub = null; }
+    showScreen('screen-pcm-menu');
+}
+
+function iniciarPCM(setor) {
+    if (pcmUnsub) pcmUnsub();
+    const cont = document.getElementById('container-grupos-pcm');
+    cont.innerHTML = `<div class="empty-state"><div class="loader-spin" style="margin:0 auto 12px"></div><div class="empty-msg">Carregando...</div></div>`;
+
+    pcmUnsub = db.collection('pedidos')
+        .where('status', '!=', 'concluido')
+        .onSnapshot(snap => {
+            const grupos = {};
+            snap.forEach(doc => {
+                const d = doc.data();
+                if (frota[setor]?.includes(d.caminhao)) {
+                    if (!grupos[d.caminhao]) grupos[d.caminhao] = [];
+                    grupos[d.caminhao].push({ id: doc.id, ...d });
+                }
             });
-            cont.innerHTML += html + '</div>';
-        });
-    }
+            if (!Object.keys(grupos).length) {
+                cont.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-msg">Nenhuma pendência no momento</div></div>`;
+                return;
+            }
+            cont.innerHTML = '';
+            Object.keys(grupos).sort().forEach(cam => {
+                const items = grupos[cam];
+                const rows  = items.map(it => `
+                    <div class="item-row">
+                        <div class="item-top">
+                            <div class="item-name">${it.item} <span class="item-qty">(${it.qtd} un)</span></div>
+                            <span class="badge badge-pending">Pendente</span>
+                        </div>
+                        <div class="item-meta">Solicitante: <b>${it.mecanico}</b></div>
+                        <select class="item-select" onchange="atualizarStatus('${it.id}', this.value, '${setor}')">
+                            <option value="pendente">⏳ Manter pendente</option>
+                            <option value="concluido">✅ Concluir</option>
+                        </select>
+                    </div>`).join('');
+                cont.innerHTML += `
+                    <div class="truck-group">
+                        <div class="truck-header">
+                            <span class="truck-name">Equip. ${cam}</span>
+                            <span class="truck-count">${items.length} ${items.length===1?'item':'itens'}</span>
+                        </div>${rows}
+                    </div>`;
+            });
+        }, () => toast('Erro de conexão com o banco.', 'error'));
+}
 
-    async function atualizarStatus(id, status, setor) {
-        await db.collection('pedidos').doc(id).update({status});
-        carregarPCM(setor);
+async function atualizarStatus(id, status, setor) {
+    try {
+        await db.collection('pedidos').doc(id).update({ status });
+        if (status === 'concluido') toast('Item concluído com sucesso!', 'success');
+    } catch (e) {
+        toast('Falha ao atualizar status.', 'error');
     }
+}
 
-    // ============================================================
-    // INTELLIGENCE DASHBOARD (GESTOR)
-    // ============================================================
-    async function acessoGestor() {
-        if(prompt("Senha Gestor:") === "Dexco1961") {
-            showScreen('screen-relatorio');
-            
-            // Popula o select de filtro
-            const sel = document.getElementById('filtro-gestor');
-            sel.innerHTML = '<option value="GERAL">🌍 TODA A FROTA (VISÃO GERAL)</option>';
-            todosCaminhoes.forEach(c => sel.innerHTML += `<option value="${c}">Caminhão ${c}</option>`);
-            
-            carregarDadosGestor();
-        }
-    }
+async function acessoGestor() {
+    const s = prompt('Senha Gestor:');
+    if (s !== 'Dexco1961') { if (s!==null) toast('Acesso negado.', 'error'); return; }
+    showScreen('screen-relatorio');
+    const sel = document.getElementById('filtro-gestor');
+    sel.innerHTML = '<option value="GERAL">Toda a Frota — Visão Geral</option>';
+    todosCaminhoes.forEach(c => sel.innerHTML += `<option value="${c}">Equip. ${c}</option>`);
+    await carregarDadosGestor();
+}
 
-    async function carregarDadosGestor() {
-        document.getElementById('loader').style.display = 'flex';
-        const snap = await db.collection('pedidos').orderBy('dataCriacao', 'desc').limit(200).get(); // Pega últimos 200
+async function carregarDadosGestor() {
+    showLoader('Carregando dados');
+    try {
+        const d30 = new Date();
+        d30.setDate(d30.getDate() - 30);
+        const snap = await db.collection('pedidos')
+            .orderBy('dataCriacao', 'desc')
+            .where('dataCriacao', '>=', firebase.firestore.Timestamp.fromDate(d30))
+            .get();
         dadosCache = snap.docs.map(d => d.data());
-        document.getElementById('loader').style.display = 'none';
+    } catch (e) {
+        toast('Erro ao carregar dados.', 'error');
+    } finally {
+        hideLoader();
         atualizarDashboard();
     }
+}
 
-    function atualizarDashboard() {
-        const filtro = document.getElementById('filtro-gestor').value;
-        const dadosFiltrados = filtro === 'GERAL' ? dadosCache : dadosCache.filter(d => d.caminhao === filtro);
+function atualizarDashboard() {
+    const filtro = document.getElementById('filtro-gestor').value;
+    const dados  = filtro === 'GERAL' ? dadosCache : dadosCache.filter(d => d.caminhao === filtro);
 
-        // 1. Atualiza KPIs
-        document.getElementById('kpi-total').innerText = dadosFiltrados.length;
-        const pendentes = dadosFiltrados.filter(d => d.status === 'pendente').length;
-        document.getElementById('kpi-pendentes').innerText = pendentes;
-        
-        // Simulação de Custo (apenas visual por enquanto)
-        // Imagine que cada pedido custa em média R$ 150
-        const custoEst = dadosFiltrados.length * 150;
-        document.getElementById('kpi-custo').innerText = `R$ ${custoEst.toLocaleString('pt-BR')}`;
+    document.getElementById('kpi-total').textContent     = dados.length;
+    document.getElementById('kpi-pendentes').textContent = dados.filter(d => d.status === 'pendente').length;
+    document.getElementById('kpi-custo').textContent     = `R$ ${(dados.length * 150).toLocaleString('pt-BR')}`;
 
-        // 2. Prepara dados para Gráficos
-        const matCount = {};
-        const camCount = {};
-        const timeline = {};
-
-        dadosFiltrados.forEach(d => {
-            matCount[d.item] = (matCount[d.item] || 0) + d.qtd;
-            camCount[d.caminhao] = (camCount[d.caminhao] || 0) + 1;
-            
-            // Timeline (apenas se tiver data)
-            if(d.dataCriacao) {
-                const data = new Date(d.dataCriacao.seconds * 1000).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
-                timeline[data] = (timeline[data] || 0) + 1;
-            }
-        });
-
-        // 3. Renderiza Gráficos Diferentes dependendo da Visão
-        if (filtro === 'GERAL') {
-            document.getElementById('titulo-grafico-1').innerText = "Top 5 Materiais (Geral)";
-            document.getElementById('titulo-grafico-2').innerText = "Top 5 Caminhões Ofensores";
-            document.getElementById('historico-caminhao').style.display = 'none';
-            
-            renderChartBarras('chartPrincipal', matCount, 'Materiais', '#059669');
-            renderChartBarras('chartSecundario', camCount, 'Caminhões', '#1f2937');
-        } else {
-            // VISÃO CAMINHÃO ESPECÍFICO
-            document.getElementById('titulo-grafico-1').innerText = `O que o cam. ${filtro} mais pede?`;
-            document.getElementById('titulo-grafico-2').innerText = `Histórico de Quebras (${filtro})`;
-            document.getElementById('historico-caminhao').style.display = 'block';
-
-            renderChartRosca('chartPrincipal', matCount); // Rosca para materiais do caminhão
-            renderChartLinha('chartSecundario', timeline); // Linha do tempo
-            
-            // Renderiza Lista de Histórico
-            const listaHist = document.getElementById('lista-historico');
-            listaHist.innerHTML = '';
-            dadosFiltrados.slice(0, 5).forEach(d => { // Últimos 5
-                listaHist.innerHTML += `<div style="padding:10px; border-bottom:1px solid #eee; font-size:0.9rem">
-                    <b>${d.item}</b> (${d.qtd}) <br> <span style="color:#6b7280; font-size:0.8rem">${d.mecanico} - ${d.status}</span>
-                </div>`;
-            });
+    const matCount = {}, camCount = {}, timeline = {};
+    dados.forEach(d => {
+        matCount[d.item]     = (matCount[d.item]     || 0) + (d.qtd || 1);
+        camCount[d.caminhao] = (camCount[d.caminhao] || 0) + 1;
+        if (d.dataCriacao) {
+            const dt = new Date(d.dataCriacao.seconds * 1000).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+            timeline[dt] = (timeline[dt] || 0) + 1;
         }
+    });
+
+    if (filtro === 'GERAL') {
+        document.getElementById('titulo-grafico-1').textContent = 'Top 5 Materiais — Geral';
+        document.getElementById('titulo-grafico-2').textContent = 'Top 5 Equipamentos Ofensores';
+        document.getElementById('historico-caminhao').style.display = 'none';
+        renderBarras('chartPrincipal',  matCount, '#111110');
+        renderBarras('chartSecundario', camCount, '#b85c1a');
+    } else {
+        document.getElementById('titulo-grafico-1').textContent = `Distribuição — Equip. ${filtro}`;
+        document.getElementById('titulo-grafico-2').textContent = 'Frequência de pedidos (30 dias)';
+        document.getElementById('historico-caminhao').style.display = 'block';
+        renderRosca('chartPrincipal', matCount);
+        renderLinha('chartSecundario', timeline);
+
+        const lista = document.getElementById('lista-historico');
+        lista.innerHTML = !dados.length
+            ? `<div class="empty-state" style="padding:24px"><div class="empty-msg">Sem registros neste período</div></div>`
+            : dados.slice(0, 8).map(d => `
+                <div class="hist-item">
+                    <div class="hist-marker ${d.status==='concluido'?'concluido':'pendente'}"></div>
+                    <div>
+                        <div class="hist-name">${d.item} <span style="color:var(--ink-3);font-weight:400;font-size:.85rem">(${d.qtd} un)</span></div>
+                        <div class="hist-meta">${d.mecanico} · <span class="badge ${d.status==='concluido'?'badge-done':'badge-pending'}">${d.status}</span></div>
+                    </div>
+                </div>`).join('');
     }
+}
 
-    // --- MOTORES GRÁFICOS (CHART.JS) ---
-    function renderChartBarras(canvasId, dados, label, cor) {
-        if(window[canvasId] instanceof Chart) window[canvasId].destroy();
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        const sorted = Object.entries(dados).sort((a,b) => b[1]-a[1]).slice(0, 5);
-        
-        window[canvasId] = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: sorted.map(i => i[0]),
-                datasets: [{ label, data: sorted.map(i => i[1]), backgroundColor: cor, borderRadius: 6 }]
-            },
-            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: {display:false} } }
-        });
+const C_OPTS = {
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+        x: { ticks: { color: '#8a8880', font: { family: 'DM Sans', size: 11 } }, grid: { color: '#eeecea' } },
+        y: { ticks: { color: '#8a8880', font: { family: 'DM Sans', size: 11 } }, grid: { color: '#eeecea' } }
     }
+};
 
-    function renderChartRosca(canvasId, dados) {
-        if(window[canvasId] instanceof Chart) window[canvasId].destroy();
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        const sorted = Object.entries(dados).sort((a,b) => b[1]-a[1]).slice(0, 5);
+function destroyChart(id) {
+    if (window['_c_'+id] instanceof Chart) window['_c_'+id].destroy();
+}
 
-        window[canvasId] = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: sorted.map(i => i[0]),
-                datasets: [{ 
-                    data: sorted.map(i => i[1]), 
-                    backgroundColor: ['#059669', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'],
-                    borderWidth: 0 
-                }]
-            },
-            options: { maintainAspectRatio: false, plugins: { legend: {position:'right'} } }
-        });
-    }
+function renderBarras(id, dados, cor) {
+    destroyChart(id);
+    const sorted = Object.entries(dados).sort((a,b) => b[1]-a[1]).slice(0,5);
+    window['_c_'+id] = new Chart(document.getElementById(id).getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: sorted.map(i => i[0]),
+            datasets: [{ data: sorted.map(i => i[1]), backgroundColor: cor+'18', borderColor: cor, borderWidth: 1.5, borderRadius: 4 }]
+        },
+        options: { ...C_OPTS, indexAxis: 'y' }
+    });
+}
 
-    function renderChartLinha(canvasId, dados) {
-        if(window[canvasId] instanceof Chart) window[canvasId].destroy();
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        // Ordena datas (simples)
-        const sortedKeys = Object.keys(dados).reverse(); // Assumindo que vem desc do banco
+function renderRosca(id, dados) {
+    destroyChart(id);
+    const sorted = Object.entries(dados).sort((a,b) => b[1]-a[1]).slice(0,6);
+    window['_c_'+id] = new Chart(document.getElementById(id).getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: sorted.map(i => i[0]),
+            datasets: [{
+                data: sorted.map(i => i[1]),
+                backgroundColor: ['#111110','#1d7a4f','#b85c1a','#5a7a9f','#8a5a9f','#9f5a5a'],
+                borderWidth: 2, borderColor: '#fff', hoverOffset: 4
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { color: '#3a3935', font: { size: 11, family: 'DM Sans' }, boxWidth: 12, padding: 10 } } }
+        }
+    });
+}
 
-        window[canvasId] = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: sortedKeys,
-                datasets: [{ 
-                    label: 'Pedidos', 
-                    data: sortedKeys.map(k => dados[k]), 
-                    borderColor: '#d97706', 
-                    backgroundColor: 'rgba(217, 119, 6, 0.1)',
-                    fill: true, tension: 0.4 
-                }]
-            },
-            options: { maintainAspectRatio: false, plugins: { legend: {display:false} }, scales: { y: {beginAtZero: true, ticks: {stepSize: 1}} } }
-        });
-    }
+function renderLinha(id, dados) {
+    destroyChart(id);
+    const keys = Object.keys(dados).reverse();
+    window['_c_'+id] = new Chart(document.getElementById(id).getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: keys,
+            datasets: [{
+                data: keys.map(k => dados[k]),
+                borderColor: '#1d7a4f',
+                backgroundColor: 'rgba(29,122,79,0.07)',
+                fill: true, tension: 0.4,
+                pointBackgroundColor: '#1d7a4f', pointRadius: 4, pointHoverRadius: 6,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            ...C_OPTS,
+            scales: {
+                x: { ticks: { color: '#8a8880', font: { family: 'DM Sans', size: 10 } }, grid: { color: '#eeecea' } },
+                y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8a8880', font: { family: 'DM Sans', size: 10 } }, grid: { color: '#eeecea' } }
+            }
+        }
+    });
+}
 </script>
 </body>
 </html>
